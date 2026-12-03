@@ -18,7 +18,7 @@ interface SearchFilterBarProps {
   searchInputRef: RefObject<HTMLInputElement | null>;
 }
 
-const FILTER_OPTIONS: JobFilterType[] = ['All', 'Government', 'Non-Government'];
+const FILTER_OPTIONS: JobFilterType[] = ['All', 'Non-Government'];
 
 /**
  * Top search input, sector filter buttons, Location dropdown, Category dropdown, and Sort By dropdown.
@@ -49,12 +49,11 @@ export function SearchFilterBar({
             className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100 leading-tight"
             style={{ textWrap: 'balance' }}
           >
-            Latest Government &amp;{' '}
-            <span className="whitespace-nowrap">Non-Government</span> Jobs in Bangladesh
+            Latest <span className="whitespace-nowrap">Non-Government</span> Jobs in Bangladesh
           </h1>
           <p className="mt-3 text-base text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl">
-            Browse verified circulars across Bangladesh. Filter by sector, location, or category
-            and bookmark roles to review later.
+            Browse verified private-sector circulars across Bangladesh. Filter by location or
+            category and bookmark roles to review later.
           </p>
         </div>
 
@@ -93,7 +92,7 @@ export function SearchFilterBar({
           <div
             role="group"
             aria-label="Filter jobs by type"
-            className="w-full sm:w-auto grid grid-cols-3 sm:inline-flex items-center p-1 bg-slate-200/75 dark:bg-slate-800 rounded-lg shrink-0"
+            className="w-full sm:w-auto grid grid-cols-2 sm:inline-flex items-center p-1 bg-slate-200/75 dark:bg-slate-800 rounded-lg shrink-0"
           >
             {FILTER_OPTIONS.map((option) => {
               const isActive = selectedType === option;

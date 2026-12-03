@@ -8,9 +8,9 @@ export type JobType = 'Government' | 'Non-Government';
 
 export type EmploymentType = 'Full-time' | 'Remote' | 'Part-time' | 'Contract' | string;
 
-export type JobSource = 'Facebook' | 'Website' | 'LinkedIn' | 'BDJobs' | string;
+export type JobSource = 'Facebook' | 'Website' | 'LinkedIn' | 'BDJobs' | 'Google Jobs' | string;
 
-export type JobFilterType = 'All' | JobType;
+export type JobFilterType = 'All' | 'Non-Government';
 
 export type SortOption = 'newest' | 'oldest' | 'deadline';
 
@@ -28,6 +28,8 @@ export interface Job {
   applyLink: string;
   /** ISO date string (YYYY-MM-DD) for reliable chronological sorting */
   postedDate: string;
+  /** Optional ISO timestamp (created_at) used as secondary chronological tie-breaker */
+  createdAt?: string;
   /** Optional short or full job description */
   description?: string;
   /** Optional salary display string (e.g. "BDT 45,000 - 60,000") */

@@ -14,8 +14,6 @@ interface JobCardProps {
  * soft elevation, dark mode styling, and Heart bookmark toggle.
  */
 export function JobCard({ job, isSaved, onSelectJob, onToggleSave }: JobCardProps) {
-  const isGovernment = job.type === 'Government';
-
   return (
     <article
       data-testid="job-card"
@@ -23,24 +21,22 @@ export function JobCard({ job, isSaved, onSelectJob, onToggleSave }: JobCardProp
     >
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6">
         <div className="min-w-0 flex-1 space-y-2">
-          {/* Top metadata row: employment type badge + unboxed sector, category, source, posted date */}
+          {/* Top metadata row: employment type badge + unboxed category, source, posted date */}
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs leading-normal">
             <span className="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium bg-blue-50 text-blue-700 dark:bg-blue-950/70 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/60 whitespace-nowrap">
               {job.employmentType}
             </span>
 
-            <span
-              className={
-                isGovernment
-                  ? 'font-semibold text-blue-700 dark:text-blue-400'
-                  : 'font-semibold text-slate-700 dark:text-slate-300'
-              }
-            >
-              {job.type}
-            </span>
-            <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">
-              ·
-            </span>
+            {job.type === 'Non-Government' && (
+              <>
+                <span className="font-semibold text-slate-700 dark:text-slate-300">
+                  Non-Government
+                </span>
+                <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">
+                  ·
+                </span>
+              </>
+            )}
             <span className="text-slate-600 dark:text-slate-400">{job.category}</span>
             <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">
               ·

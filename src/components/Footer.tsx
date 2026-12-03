@@ -19,8 +19,7 @@ export function Footer({ onNavigate }: FooterProps) {
             JobPortal BD
           </p>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            © 2026 JobPortal BD. Aggregating Government &amp; Non-Government job listings across
-            Bangladesh.
+            © 2026 JobPortal BD. Aggregating Non-Government job listings across Bangladesh.
           </p>
         </div>
 

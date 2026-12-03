@@ -33,9 +33,9 @@ test('sortJobs supports newest, oldest, and deadline sorting', () => {
 });
 
 test('filterAndSortJobs filters by type, search, location, and category', () => {
-  const govJobs = filterAndSortJobs(JOBS_DATABASE, '', 'Government');
-  assert.equal(govJobs.length, 3);
-  assert.ok(govJobs.every((job) => job.type === 'Government'));
+  const nonGovJobs = filterAndSortJobs(JOBS_DATABASE, '', 'Non-Government');
+  assert.equal(nonGovJobs.length, 3);
+  assert.ok(nonGovJobs.every((job) => job.type === 'Non-Government'));
 
   const chattogramJobs = filterAndSortJobs(JOBS_DATABASE, '', 'All', 'Chattogram', 'All');
   assert.equal(chattogramJobs.length, 1);
@@ -63,11 +63,10 @@ test('getLocationOptions and getCategoryOptions return deduplicated filter choic
   assert.ok(categories.includes('Engineering'));
 });
 
-test('getJobCountsByType returns accurate counts for all categories', () => {
+test('getJobCountsByType returns accurate counts for All and Non-Government', () => {
   const counts = getJobCountsByType(JOBS_DATABASE);
   assert.deepEqual(counts, {
     All: 6,
-    Government: 3,
     'Non-Government': 3,
   });
 });
@@ -157,6 +156,65 @@ test('mapSupabaseRowsToJobs handles null/empty rows and sorts newest first', () 
   assert.equal(mapped.length, 2);
   assert.equal(mapped[0]?.id, 2);
   assert.equal(mapped[1]?.id, 1);
+});
+
+test('mapSupabaseRowsToJobs mixes sources chronologically by posted_date desc, created_at desc, then id desc', () => {
+  const mixed = mapSupabaseRowsToJobs([
+    {
+      id: 101,
+      title: 'LinkedIn Older',
+      company: 'Company A',
+      type: 'Non-Government',
+      location: 'Dhaka',
+      source: 'LinkedIn',
+      apply_link: 'https://example.com/101',
+      posted_date: '2026-12-01',
+      created_at: '2026-12-01T10:00:00Z',
+    },
+    {
+      id: 205,
+      title: 'BDJobs Same Day Earlier Timestamp',
+      company: 'Company B',
+      type: 'Non-Government',
+      location: 'Dhaka',
+      source: 'BDJobs',
+      apply_link: 'https://example.com/205',
+      posted_date: '2026-12-02',
+      created_at: '2026-12-02T08:00:00Z',
+    },
+    {
+      id: 199,
+      title: 'Google Jobs Same Day Newer Timestamp',
+      company: 'Company C',
+      type: 'Non-Government',
+      location: 'Remote',
+      source: 'Google Jobs',
+      apply_link: 'https://example.com/199',
+      posted_date: '2026-12-02',
+      created_at: '2026-12-02T14:30:00Z',
+    },
+    {
+      id: 300,
+      title: 'LinkedIn Same Date Highest ID',
+      company: 'Company D',
+      type: 'Non-Government',
+      location: 'Chattogram',
+      source: 'LinkedIn',
+      apply_link: 'https://example.com/300',
+      posted_date: '2026-12-02',
+      created_at: '2026-12-02T14:30:00Z',
+    },
+  ]);
+
+  assert.deepEqual(
+    mixed.map((job) => ({ id: job.id, source: job.source })),
+    [
+      { id: 300, source: 'LinkedIn' },
+      { id: 199, source: 'Google Jobs' },
+      { id: 205, source: 'BDJobs' },
+      { id: 101, source: 'LinkedIn' },
+    ]
+  );
 });
 
 test('paginateItems splits lists into 20 items per page and clamps boundaries', () => {

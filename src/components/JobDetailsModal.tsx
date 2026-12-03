@@ -41,7 +41,6 @@ export function JobDetailsModal({
 
   if (!job) return null;
 
-  const isGovernment = job.type === 'Government';
   const showDescription = hasAvailableJobDescription(job.description);
 
   return (
@@ -64,15 +63,11 @@ export function JobDetailsModal({
               <span className="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium bg-blue-50 text-blue-700 dark:bg-blue-950/70 dark:text-blue-300 border border-blue-200/70 dark:border-blue-800/60">
                 {job.employmentType}
               </span>
-              <span
-                className={`text-xs font-semibold ${
-                  isGovernment
-                    ? 'text-blue-700 dark:text-blue-400'
-                    : 'text-slate-600 dark:text-slate-400'
-                }`}
-              >
-                {job.type}
-              </span>
+              {job.type === 'Non-Government' && (
+                <span className="text-xs font-semibold text-slate-600 dark:text-slate-400">
+                  Non-Government
+                </span>
+              )}
             </div>
             <h2
               id="job-details-title"

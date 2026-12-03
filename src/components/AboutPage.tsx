@@ -33,9 +33,9 @@ export function AboutPage({ onBrowseJobs }: AboutPageProps) {
             One portal for verified opportunities
           </h2>
           <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-            JobPortal BD is an independent job portal that aggregates Government and
-            Non-Government job openings from <strong className="text-slate-900 dark:text-white">LinkedIn</strong>,{' '}
-            <strong className="text-slate-900 dark:text-white">BDJobs</strong>, official ministry portals, and trusted company career
+            JobPortal BD is an independent job portal that aggregates Non-Government and
+            private-sector job openings from <strong className="text-slate-900 dark:text-white">LinkedIn</strong>,{' '}
+            <strong className="text-slate-900 dark:text-white">BDJobs</strong>, and trusted company career
             websites so job seekers can find relevant roles easily without browsing dozens of
             separate pages.
           </p>
@@ -52,8 +52,7 @@ export function AboutPage({ onBrowseJobs }: AboutPageProps) {
               Multi-Source Aggregation
             </h3>
             <p className="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              Collects circulars across LinkedIn, BDJobs, official government boards, and verified
-              corporate pages.
+              Collects circulars across LinkedIn, BDJobs, and verified corporate career pages.
             </p>
           </div>
 

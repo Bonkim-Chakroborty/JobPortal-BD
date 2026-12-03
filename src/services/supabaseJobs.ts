@@ -57,7 +57,8 @@ const supabase =
 
 /**
  * Fetches all jobs (including `description` and optional metadata columns)
- * from the Supabase `jobs` table, sorted by `posted_date` descending.
+ * from the Supabase `jobs` table, ordered by `posted_date` descending
+ * and then `id` descending so jobs from all sources are mixed chronologically.
  */
 export async function fetchJobsFromSupabase(): Promise<Job[]> {
   if (!supabase) {
@@ -67,7 +68,8 @@ export async function fetchJobsFromSupabase(): Promise<Job[]> {
   const { data, error } = await supabase
     .from<SupabaseJobRow>('jobs')
     .select('*')
-    .order('posted_date', { ascending: false });
+    .order('posted_date', { ascending: false })
+    .order('id', { ascending: false });
 
   if (error) {
     throw new Error(error.message || 'Failed to fetch jobs from Supabase.');

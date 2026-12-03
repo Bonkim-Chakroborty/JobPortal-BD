@@ -10,9 +10,18 @@ export function parsePostedTimestamp(postedDate: string): number {
 }
 
 /**
- * Sorts jobs according to the selected sort option:
- * - 'newest': postedDate descending
- * - 'oldest': postedDate ascending
+ * Parses an ISO timestamp string (e.g. `created_at`) into epoch milliseconds.
+ */
+export function parseCreatedTimestamp(createdAt?: string): number {
+  if (!createdAt) return 0;
+  const timestamp = Date.parse(createdAt);
+  return Number.isNaN(timestamp) ? 0 : timestamp;
+}
+
+/**
+ * Sorts jobs purely chronologically without grouping by source:
+ * - 'newest': postedDate descending, then createdAt descending, then id descending
+ * - 'oldest': postedDate ascending, then createdAt ascending, then id ascending
  * - 'deadline': earliest upcoming application deadline first; jobs without a deadline last
  */
 export function sortJobs(jobs: readonly Job[], sortBy: SortOption = 'newest'): Job[] {
@@ -20,6 +29,10 @@ export function sortJobs(jobs: readonly Job[], sortBy: SortOption = 'newest'): J
     if (sortBy === 'oldest') {
       const dateDiff = parsePostedTimestamp(a.postedDate) - parsePostedTimestamp(b.postedDate);
       if (dateDiff !== 0) return dateDiff;
+
+      const createdDiff = parseCreatedTimestamp(a.createdAt) - parseCreatedTimestamp(b.createdAt);
+      if (createdDiff !== 0) return createdDiff;
+
       return a.id - b.id;
     }
 
@@ -37,9 +50,13 @@ export function sortJobs(jobs: readonly Job[], sortBy: SortOption = 'newest'): J
       }
     }
 
-    // Default / tie-breaker: newest postedDate first
+    // Default / tie-breaker: newest postedDate first, then createdAt descending, then id descending
     const dateDiff = parsePostedTimestamp(b.postedDate) - parsePostedTimestamp(a.postedDate);
     if (dateDiff !== 0) return dateDiff;
+
+    const createdDiff = parseCreatedTimestamp(b.createdAt) - parseCreatedTimestamp(a.createdAt);
+    if (createdDiff !== 0) return createdDiff;
+
     return b.id - a.id;
   });
 }
@@ -89,7 +106,7 @@ export function getCategoryOptions(jobs: readonly Job[]): string[] {
 }
 
 /**
- * Filters jobs by type ("All" | "Government" | "Non-Government"), search query (title or company),
+ * Filters jobs by type ("All" | "Non-Government"), search query (title or company),
  * location, and category, then applies the selected sort order.
  */
 export function filterAndSortJobs(
@@ -129,24 +146,19 @@ export function filterAndSortJobs(
 }
 
 /**
- * Counts totals for each filter button so users can see available openings
- * across All, Government, and Non-Government categories.
+ * Counts totals for each filter button ("All" and "Non-Government").
  */
 export function getJobCountsByType(jobs: readonly Job[]): Record<JobFilterType, number> {
-  let government = 0;
   let nonGovernment = 0;
 
   for (const job of jobs) {
-    if (job.type === 'Government') {
-      government += 1;
-    } else if (job.type === 'Non-Government') {
+    if (job.type === 'Non-Government') {
       nonGovernment += 1;
     }
   }
 
   return {
     All: jobs.length,
-    Government: government,
     'Non-Government': nonGovernment,
   };
 }
@@ -205,6 +217,8 @@ export interface SupabaseJobRow {
   applyLink?: string | null;
   posted_date?: string | null;
   postedDate?: string | null;
+  created_at?: string | null;
+  createdAt?: string | null;
   description?: string | null;
   short_description?: string | null;
   summary?: string | null;
@@ -302,6 +316,7 @@ export function mapSupabaseRowToJob(row: SupabaseJobRow): Job {
 
   const rawSalary = (row.salary ?? row.salary_range ?? '').trim();
   const normalizedDeadline = normalizeIsoDate(row.deadline ?? row.application_deadline);
+  const rawCreatedAt = (row.created_at ?? row.createdAt ?? '').trim();
 
   return {
     id: Number(row.id) || 0,
@@ -318,6 +333,7 @@ export function mapSupabaseRowToJob(row: SupabaseJobRow): Job {
     source: normalizedSource,
     applyLink: (row.apply_link ?? row.applyLink ?? '#').trim() || '#',
     postedDate,
+    ...(rawCreatedAt ? { createdAt: rawCreatedAt } : {}),
     ...(rawDescription ? { description: rawDescription } : {}),
     ...(rawSalary ? { salary: rawSalary } : {}),
     ...(normalizedDeadline ? { deadline: normalizedDeadline } : {}),
