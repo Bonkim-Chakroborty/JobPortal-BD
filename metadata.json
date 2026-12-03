@@ -1,0 +1,6 @@
+{
+  "name": "JobPortal BD",
+  "description": "Clean and modern job portal listing the latest Government and Non-Government career opportunities across Bangladesh.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

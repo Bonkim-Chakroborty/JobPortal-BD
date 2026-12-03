@@ -1,0 +1,93 @@
+interface AboutPageProps {
+  onBrowseJobs: () => void;
+}
+
+/**
+ * About page explaining JobPortal BD's aggregation mission across LinkedIn, BDJobs,
+ * and official career sources.
+ */
+export function AboutPage({ onBrowseJobs }: AboutPageProps) {
+  return (
+    <div>
+      {/* Page Hero Band */}
+      <section className="bg-gradient-to-b from-blue-50 via-blue-50/40 to-slate-50 border-b border-slate-200/80">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
+          <div className="max-w-3xl">
+            <h1
+              className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 leading-tight"
+              style={{ textWrap: 'balance' }}
+            >
+              About JobPortal BD
+            </h1>
+            <p className="mt-3 text-base text-slate-600 leading-relaxed max-w-2xl">
+              Making job discovery across Bangladesh simpler, faster, and accessible in one place.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Main Content */}
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6">
+        <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 space-y-4">
+          <h2 className="font-display text-xl font-bold text-slate-900">
+            One portal for verified opportunities
+          </h2>
+          <p className="text-base text-slate-600 leading-relaxed">
+            JobPortal BD is an independent job portal that aggregates Government and
+            Non-Government job openings from <strong>LinkedIn</strong>,{' '}
+            <strong>BDJobs</strong>, official ministry portals, and trusted company career
+            websites so job seekers can find relevant roles easily without browsing dozens of
+            separate pages.
+          </p>
+          <p className="text-base text-slate-600 leading-relaxed">
+            Every listing includes the organization name, location, original source, and posted
+            date sorted newest first, and links directly to the official portal where you can
+            submit your application.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="bg-white border border-slate-200 rounded-xl p-6">
+            <h3 className="font-display text-base font-bold text-slate-900">
+              Multi-Source Aggregation
+            </h3>
+            <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+              Collects circulars across LinkedIn, BDJobs, official government boards, and verified
+              corporate pages.
+            </p>
+          </div>
+
+          <div className="bg-white border border-slate-200 rounded-xl p-6">
+            <h3 className="font-display text-base font-bold text-slate-900">
+              Newest Circulars First
+            </h3>
+            <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+              Listings are ordered chronologically by posted date with instant search and category
+              filters.
+            </p>
+          </div>
+
+          <div className="bg-white border border-slate-200 rounded-xl p-6">
+            <h3 className="font-display text-base font-bold text-slate-900">
+              Direct Employer Links
+            </h3>
+            <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+              Open full details for any job and apply directly on the source website with zero
+              intermediary forms.
+            </p>
+          </div>
+        </div>
+
+        <div className="pt-2">
+          <button
+            type="button"
+            onClick={onBrowseJobs}
+            className="inline-flex items-center justify-center px-6 py-2.5 min-h-[44px] bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+          >
+            Browse Latest Jobs
+          </button>
+        </div>
+      </section>
+    </div>
+  );
+}
