@@ -13,7 +13,7 @@ export function Footer({ onNavigate }: FooterProps) {
       id="footer-info"
       className="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 mt-auto transition-colors"
     >
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="max-w-5xl mx-auto px-4 md:px-8 py-7 md:py-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
           <p className="font-display text-sm font-bold text-slate-900 dark:text-slate-100">
             JobPortal BD
@@ -23,25 +23,25 @@ export function Footer({ onNavigate }: FooterProps) {
           </p>
         </div>
 
-        <div className="flex items-center gap-5 text-xs font-medium text-slate-600 dark:text-slate-400">
+        <div className="flex flex-wrap items-center gap-4 md:gap-5 text-xs font-medium text-slate-600 dark:text-slate-400">
           <button
             type="button"
             onClick={() => onNavigate('home')}
-            className="hover:text-blue-700 dark:hover:text-blue-400 transition-colors cursor-pointer"
+            className="py-2 hover:text-blue-700 dark:hover:text-blue-400 transition-colors cursor-pointer"
           >
             Home
           </button>
           <button
             type="button"
             onClick={() => onNavigate('saved')}
-            className="hover:text-blue-700 dark:hover:text-blue-400 transition-colors cursor-pointer"
+            className="py-2 hover:text-blue-700 dark:hover:text-blue-400 transition-colors cursor-pointer"
           >
             Saved Jobs
           </button>
           <button
             type="button"
             onClick={() => onNavigate('about')}
-            className="hover:text-blue-700 dark:hover:text-blue-400 transition-colors cursor-pointer"
+            className="py-2 hover:text-blue-700 dark:hover:text-blue-400 transition-colors cursor-pointer"
           >
             About
           </button>

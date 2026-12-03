@@ -21,15 +21,15 @@ export function SavedJobsPage({
     <div>
       {/* Hero Band */}
       <section className="bg-gradient-to-b from-blue-50 via-blue-50/40 to-slate-50 dark:from-slate-900 dark:via-slate-900/70 dark:to-slate-950 border-b border-slate-200/80 dark:border-slate-800 transition-colors">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-11">
+        <div className="max-w-5xl mx-auto px-4 md:px-8 py-6 md:py-11">
           <div className="max-w-3xl">
             <h1
-              className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100 leading-tight"
+              className="font-display text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100 leading-tight"
               style={{ textWrap: 'balance' }}
             >
               Saved Jobs
             </h1>
-            <p className="mt-3 text-base text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl">
+            <p className="mt-2.5 md:mt-3 text-sm md:text-base text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl">
               Your bookmarked opportunities are saved locally in this browser so you can review
               circulars and apply anytime.
             </p>
@@ -40,7 +40,7 @@ export function SavedJobsPage({
       {/* Saved Job Cards List */}
       <section
         aria-label="Saved job listings"
-        className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10"
+        className="max-w-5xl mx-auto px-4 md:px-8 py-6 md:py-10"
       >
         {savedJobs.length > 0 ? (
           <>

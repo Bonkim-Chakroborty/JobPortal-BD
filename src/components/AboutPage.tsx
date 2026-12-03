@@ -11,15 +11,15 @@ export function AboutPage({ onBrowseJobs }: AboutPageProps) {
     <div>
       {/* Page Hero Band */}
       <section className="bg-gradient-to-b from-blue-50 via-blue-50/40 to-slate-50 dark:from-slate-900 dark:via-slate-900/70 dark:to-slate-950 border-b border-slate-200/80 dark:border-slate-800 transition-colors">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-12">
+        <div className="max-w-5xl mx-auto px-4 md:px-8 py-8 md:py-12">
           <div className="max-w-3xl">
             <h1
-              className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100 leading-tight"
+              className="font-display text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-slate-100 leading-tight"
               style={{ textWrap: 'balance' }}
             >
               About JobPortal BD
             </h1>
-            <p className="mt-3 text-base text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl">
+            <p className="mt-2.5 md:mt-3 text-sm md:text-base text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl">
               Making job discovery across Bangladesh simpler, faster, and accessible in one place.
             </p>
           </div>
@@ -27,19 +27,19 @@ export function AboutPage({ onBrowseJobs }: AboutPageProps) {
       </section>
 
       {/* Main Content */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-6">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 sm:p-8 space-y-4">
-          <h2 className="font-display text-xl font-bold text-slate-900 dark:text-slate-100">
+      <section className="max-w-5xl mx-auto px-4 md:px-8 py-6 md:py-12 space-y-6">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 md:p-8 space-y-4">
+          <h2 className="font-display text-lg md:text-xl font-bold text-slate-900 dark:text-slate-100">
             One portal for verified opportunities
           </h2>
-          <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+          <p className="text-sm md:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
             JobPortal BD is an independent job portal that aggregates Non-Government and
             private-sector job openings from <strong className="text-slate-900 dark:text-white">LinkedIn</strong>,{' '}
             <strong className="text-slate-900 dark:text-white">BDJobs</strong>, and trusted company career
             websites so job seekers can find relevant roles easily without browsing dozens of
             separate pages.
           </p>
-          <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+          <p className="text-sm md:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
             Every listing includes the organization name, location, original source, and posted
             date sorted newest first, and links directly to the official portal where you can
             submit your application.
