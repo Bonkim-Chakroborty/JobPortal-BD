@@ -15,10 +15,14 @@ import { mapSupabaseRowsToJobs, type SupabaseJobRow } from '../utils/jobFilters'
  *   - apply_link (text: external application URL)
  *   - posted_date (date / YYYY-MM-DD)
  *   - description (text, nullable: full or short job description)
+ *   - category (text, nullable: e.g. 'IT', 'Bank', 'Marketing', 'Engineering')
+ *   - employment_type (text, nullable: e.g. 'Full-time', 'Remote', 'Part-time')
+ *   - salary (text, nullable: salary range or scale)
+ *   - deadline (date / text, nullable: application deadline)
  *
  * Scraper Integration Note:
  * Your external scraper should INSERT / UPSERT rows directly into the
- * Supabase `jobs` table using these exact column names (`posted_date`, `apply_link`, `description`).
+ * Supabase `jobs` table using these column names.
  * The frontend automatically fetches and displays newly scraped rows on load.
  */
 
@@ -52,8 +56,8 @@ const supabase =
     : null;
 
 /**
- * Fetches all jobs (including `description`) from the Supabase `jobs` table,
- * sorted by `posted_date` descending.
+ * Fetches all jobs (including `description` and optional metadata columns)
+ * from the Supabase `jobs` table, sorted by `posted_date` descending.
  */
 export async function fetchJobsFromSupabase(): Promise<Job[]> {
   if (!supabase) {
@@ -62,7 +66,7 @@ export async function fetchJobsFromSupabase(): Promise<Job[]> {
 
   const { data, error } = await supabase
     .from<SupabaseJobRow>('jobs')
-    .select('id, title, company, type, location, source, apply_link, posted_date, description')
+    .select('*')
     .order('posted_date', { ascending: false });
 
   if (error) {

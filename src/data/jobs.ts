@@ -1,21 +1,8 @@
 import type { Job } from '../types/job';
 
 /**
- * In-Memory Job Database
- * ----------------------
- * Sample array of 6 job entries for initial rendering and local filtering.
- * Notice the dates are intentionally unsorted in this array; the UI sorts them
- * dynamically so the newest job always appears at the top.
- *
- * Future Database Integration Guide:
- * ----------------------------------
- * Replace this static array with an async service function, for example:
- *
- *   export async function fetchJobs(): Promise<Job[]> {
- *     const response = await fetch('/api/jobs');
- *     if (!response.ok) throw new Error('Failed to load jobs');
- *     return response.json();
- *   }
+ * Sample Job Fixtures (used for deterministic unit tests).
+ * Live runtime data is fetched from the Supabase `jobs` table.
  */
 export const JOBS_DATABASE: Job[] = [
   {
@@ -23,59 +10,79 @@ export const JOBS_DATABASE: Job[] = [
     title: 'Assistant Software Engineer',
     company: 'bKash Limited',
     type: 'Non-Government',
+    employmentType: 'Full-time',
+    category: 'IT',
     location: 'Dhaka, Bangladesh',
     source: 'Website',
     applyLink: 'https://www.bkash.com/en/about/career',
     postedDate: '2026-12-01',
+    salary: 'BDT 55,000 - 70,000',
+    deadline: '2026-12-20',
   },
   {
     id: 2,
     title: 'Assistant Programmer (9th Grade)',
     company: 'Bangladesh Public Service Commission (BPSC)',
     type: 'Government',
+    employmentType: 'Full-time',
+    category: 'IT',
     location: 'Dhaka, Bangladesh',
     source: 'Website',
     applyLink: 'https://bpsc.gov.bd/',
     postedDate: '2026-11-28',
+    deadline: '2026-12-15',
   },
   {
     id: 3,
     title: 'Junior Officer – Branch Operations',
     company: 'BRAC Bank PLC',
     type: 'Non-Government',
+    employmentType: 'Full-time',
+    category: 'Bank',
     location: 'Chattogram, Bangladesh',
     source: 'Facebook',
     applyLink: 'https://www.bracbank.com/en/career',
     postedDate: '2026-11-25',
+    salary: 'BDT 42,000',
+    deadline: '2026-12-18',
   },
   {
     id: 4,
     title: 'Sub-Assistant Engineer (Civil)',
     company: 'Local Government Engineering Department (LGED)',
     type: 'Government',
+    employmentType: 'Full-time',
+    category: 'Engineering',
     location: 'Rajshahi, Bangladesh',
     source: 'Website',
     applyLink: 'https://lged.gov.bd/',
     postedDate: '2026-12-02',
+    deadline: '2026-12-25',
   },
   {
     id: 5,
     title: 'Digital Marketing Executive',
     company: 'Pathao Limited',
     type: 'Non-Government',
-    location: 'Dhaka (Hybrid)',
+    employmentType: 'Remote',
+    category: 'Marketing',
+    location: 'Remote (Dhaka)',
     source: 'Facebook',
     applyLink: 'https://pathao.com/careers/',
     postedDate: '2026-11-20',
+    salary: 'BDT 35,000 - 45,000',
   },
   {
     id: 6,
     title: 'Senior Officer (General)',
     company: 'Bangladesh Bank',
     type: 'Government',
+    employmentType: 'Full-time',
+    category: 'Bank',
     location: 'Nationwide, Bangladesh',
     source: 'Facebook',
     applyLink: 'https://erecruitment.bb.org.bd/',
     postedDate: '2026-11-30',
+    deadline: '2026-12-10',
   },
 ];

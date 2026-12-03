@@ -1,4 +1,4 @@
-import type { Job, JobFilterType } from '../types/job';
+import type { EmploymentType, Job, JobFilterType, SortOption } from '../types/job';
 
 /**
  * Parses a YYYY-MM-DD date string safely into a UTC epoch timestamp
@@ -10,12 +10,34 @@ export function parsePostedTimestamp(postedDate: string): number {
 }
 
 /**
- * Returns a new array of jobs sorted by `postedDate` descending
- * (newest first at the top, oldest last at the bottom).
- * Uses `id` descending as a deterministic tie-breaker when dates match.
+ * Sorts jobs according to the selected sort option:
+ * - 'newest': postedDate descending
+ * - 'oldest': postedDate ascending
+ * - 'deadline': earliest upcoming application deadline first; jobs without a deadline last
  */
-export function sortJobsByNewest(jobs: readonly Job[]): Job[] {
+export function sortJobs(jobs: readonly Job[], sortBy: SortOption = 'newest'): Job[] {
   return [...jobs].sort((a, b) => {
+    if (sortBy === 'oldest') {
+      const dateDiff = parsePostedTimestamp(a.postedDate) - parsePostedTimestamp(b.postedDate);
+      if (dateDiff !== 0) return dateDiff;
+      return a.id - b.id;
+    }
+
+    if (sortBy === 'deadline') {
+      const aDeadline = a.deadline ? parsePostedTimestamp(a.deadline) : 0;
+      const bDeadline = b.deadline ? parsePostedTimestamp(b.deadline) : 0;
+
+      if (aDeadline > 0 && bDeadline > 0) {
+        const deadlineDiff = aDeadline - bDeadline;
+        if (deadlineDiff !== 0) return deadlineDiff;
+      } else if (aDeadline > 0 && bDeadline === 0) {
+        return -1;
+      } else if (aDeadline === 0 && bDeadline > 0) {
+        return 1;
+      }
+    }
+
+    // Default / tie-breaker: newest postedDate first
     const dateDiff = parsePostedTimestamp(b.postedDate) - parsePostedTimestamp(a.postedDate);
     if (dateDiff !== 0) return dateDiff;
     return b.id - a.id;
@@ -23,20 +45,77 @@ export function sortJobsByNewest(jobs: readonly Job[]): Job[] {
 }
 
 /**
- * Filters jobs by job type ("All" | "Government" | "Non-Government")
- * and by search query matching either `title` or `company` (case-insensitive),
- * then guarantees newest-first chronological sorting.
+ * Backward-compatible alias for newest-first sorting.
+ */
+export function sortJobsByNewest(jobs: readonly Job[]): Job[] {
+  return sortJobs(jobs, 'newest');
+}
+
+/**
+ * Normalizes a location string into a concise filter label (e.g. "Dhaka, Bangladesh" -> "Dhaka").
+ */
+export function normalizeLocationLabel(location: string): string {
+  const trimmed = location.trim();
+  if (!trimmed) return 'Bangladesh';
+  if (trimmed.toLowerCase().includes('remote')) return 'Remote';
+  const base = trimmed.split(/[,(]/)[0]?.trim() || trimmed;
+  return base;
+}
+
+const DEFAULT_LOCATIONS = ['Dhaka', 'Chattogram', 'Rajshahi', 'Sylhet', 'Khulna', 'Remote'];
+const DEFAULT_CATEGORIES = ['IT', 'Engineering', 'Bank', 'Marketing'];
+
+/**
+ * Builds deduplicated Location dropdown options from defaults and fetched jobs.
+ */
+export function getLocationOptions(jobs: readonly Job[]): string[] {
+  const seen = new Set<string>(DEFAULT_LOCATIONS);
+  for (const job of jobs) {
+    const label = normalizeLocationLabel(job.location);
+    if (label) seen.add(label);
+  }
+  return Array.from(seen);
+}
+
+/**
+ * Builds deduplicated Category dropdown options from defaults and fetched jobs.
+ */
+export function getCategoryOptions(jobs: readonly Job[]): string[] {
+  const seen = new Set<string>(DEFAULT_CATEGORIES);
+  for (const job of jobs) {
+    if (job.category.trim()) seen.add(job.category.trim());
+  }
+  return Array.from(seen);
+}
+
+/**
+ * Filters jobs by type ("All" | "Government" | "Non-Government"), search query (title or company),
+ * location, and category, then applies the selected sort order.
  */
 export function filterAndSortJobs(
   jobs: readonly Job[],
   searchQuery: string,
-  selectedType: JobFilterType
+  selectedType: JobFilterType,
+  selectedLocation: string = 'All',
+  selectedCategory: string = 'All',
+  sortBy: SortOption = 'newest'
 ): Job[] {
   const normalizedQuery = searchQuery.trim().toLowerCase();
+  const normalizedLocation = selectedLocation.trim().toLowerCase();
+  const normalizedCategory = selectedCategory.trim().toLowerCase();
 
   const filtered = jobs.filter((job) => {
     const matchesType = selectedType === 'All' || job.type === selectedType;
     if (!matchesType) return false;
+
+    if (normalizedLocation && normalizedLocation !== 'all') {
+      const jobLoc = job.location.toLowerCase();
+      if (!jobLoc.includes(normalizedLocation)) return false;
+    }
+
+    if (normalizedCategory && normalizedCategory !== 'all') {
+      if (job.category.trim().toLowerCase() !== normalizedCategory) return false;
+    }
 
     if (!normalizedQuery) return true;
 
@@ -46,7 +125,7 @@ export function filterAndSortJobs(
     );
   });
 
-  return sortJobsByNewest(filtered);
+  return sortJobs(filtered, sortBy);
 }
 
 /**
@@ -108,13 +187,18 @@ export function formatPostedDate(postedDate: string): string {
 
 /**
  * Raw row shape stored in the Supabase `jobs` table.
- * Supports snake_case DB columns (`apply_link`, `posted_date`) as well as camelCase fallbacks.
+ * Supports snake_case DB columns as well as optional extended fields.
  */
 export interface SupabaseJobRow {
   id: number | string;
   title?: string | null;
   company?: string | null;
   type?: string | null;
+  employment_type?: string | null;
+  employmentType?: string | null;
+  work_type?: string | null;
+  job_type?: string | null;
+  category?: string | null;
   location?: string | null;
   source?: string | null;
   apply_link?: string | null;
@@ -124,16 +208,79 @@ export interface SupabaseJobRow {
   description?: string | null;
   short_description?: string | null;
   summary?: string | null;
+  salary?: string | null;
+  salary_range?: string | null;
+  deadline?: string | null;
+  application_deadline?: string | null;
+}
+
+/**
+ * Infers a clean category when the `category` column is absent in the row.
+ */
+export function inferJobCategory(
+  title: string,
+  company: string,
+  explicitCategory?: string | null
+): string {
+  const direct = (explicitCategory ?? '').trim();
+  if (direct) return direct;
+
+  const combined = `${title} ${company}`.toLowerCase();
+  if (/(software|developer|programmer|data|cyber|network|system|frontend|backend|\bit\b|\bqa\b)/.test(combined)) {
+    return 'IT';
+  }
+  if (/(engineer|civil|mechanical|electrical|architect)/.test(combined)) {
+    return 'Engineering';
+  }
+  if (/(bank|finance|credit|accounting|audit|treasury|branch operations|officer \(general\))/.test(combined)) {
+    return 'Bank';
+  }
+  if (/(marketing|sales|seo|brand|social media|growth)/.test(combined)) {
+    return 'Marketing';
+  }
+  return 'General';
+}
+
+/**
+ * Infers employment type (Full-time, Remote, Part-time, etc.) from DB columns or title/location.
+ */
+export function inferEmploymentType(
+  title: string,
+  location: string,
+  explicitValue?: string | null
+): EmploymentType {
+  const direct = (explicitValue ?? '').trim();
+  if (
+    direct &&
+    direct.toLowerCase() !== 'government' &&
+    direct.toLowerCase() !== 'non-government'
+  ) {
+    return direct;
+  }
+
+  const combined = `${title} ${location}`.toLowerCase();
+  if (combined.includes('remote')) return 'Remote';
+  if (combined.includes('part-time') || combined.includes('part time')) return 'Part-time';
+  if (combined.includes('contract')) return 'Contract';
+  if (combined.includes('intern')) return 'Internship';
+  return 'Full-time';
+}
+
+function normalizeIsoDate(raw?: string | null): string | undefined {
+  const trimmed = (raw ?? '').trim();
+  if (!trimmed) return undefined;
+  const isoDateMatch = /^(\d{4}-\d{2}-\d{2})/.exec(trimmed);
+  return isoDateMatch ? isoDateMatch[1] : trimmed;
 }
 
 /**
  * Normalizes a Supabase `jobs` row into the UI `Job` interface.
- * Extracts YYYY-MM-DD when `posted_date` includes a timestamp suffix.
  */
 export function mapSupabaseRowToJob(row: SupabaseJobRow): Job {
-  const rawDate = (row.posted_date ?? row.postedDate ?? '').trim();
-  const isoDateMatch = /^(\d{4}-\d{2}-\d{2})/.exec(rawDate);
-  const normalizedDate = isoDateMatch ? isoDateMatch[1] : rawDate;
+  const title = (row.title ?? 'Untitled Position').trim();
+  const company = (row.company ?? 'Unknown Organization').trim();
+  const location = (row.location ?? 'Bangladesh').trim();
+  const postedDate = normalizeIsoDate(row.posted_date ?? row.postedDate) ?? '';
 
   const normalizedType =
     row.type?.trim().toLowerCase() === 'government' ? 'Government' : 'Non-Government';
@@ -153,16 +300,27 @@ export function mapSupabaseRowToJob(row: SupabaseJobRow): Job {
     ''
   ).trim();
 
+  const rawSalary = (row.salary ?? row.salary_range ?? '').trim();
+  const normalizedDeadline = normalizeIsoDate(row.deadline ?? row.application_deadline);
+
   return {
     id: Number(row.id) || 0,
-    title: (row.title ?? 'Untitled Position').trim(),
-    company: (row.company ?? 'Unknown Organization').trim(),
+    title,
+    company,
     type: normalizedType,
-    location: (row.location ?? 'Bangladesh').trim(),
+    employmentType: inferEmploymentType(
+      title,
+      location,
+      row.employment_type ?? row.employmentType ?? row.work_type ?? row.job_type
+    ),
+    category: inferJobCategory(title, company, row.category),
+    location,
     source: normalizedSource,
     applyLink: (row.apply_link ?? row.applyLink ?? '#').trim() || '#',
-    postedDate: normalizedDate,
+    postedDate,
     ...(rawDescription ? { description: rawDescription } : {}),
+    ...(rawSalary ? { salary: rawSalary } : {}),
+    ...(normalizedDeadline ? { deadline: normalizedDeadline } : {}),
   };
 }
 
@@ -242,4 +400,15 @@ export function hasAvailableJobDescription(description?: string | null): boolean
     return false;
   }
   return true;
+}
+
+/**
+ * Toggles a job inside a saved jobs list, keeping newest saved items first.
+ */
+export function toggleSavedJob(savedJobs: readonly Job[], job: Job): Job[] {
+  const exists = savedJobs.some((item) => item.id === job.id);
+  if (exists) {
+    return savedJobs.filter((item) => item.id !== job.id);
+  }
+  return [job, ...savedJobs];
 }

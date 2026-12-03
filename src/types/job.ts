@@ -1,27 +1,37 @@
 /**
  * Core job domain types for JobPortal BD.
- * Kept aligned with the Supabase `jobs` table schema
- * (`id, title, company, type, location, source, apply_link, posted_date, description`).
+ * Aligned with the Supabase `jobs` table schema while gracefully supporting
+ * optional extended columns (`category`, `employment_type`, `salary`, `deadline`, `description`).
  */
 
 export type JobType = 'Government' | 'Non-Government';
+
+export type EmploymentType = 'Full-time' | 'Remote' | 'Part-time' | 'Contract' | string;
 
 export type JobSource = 'Facebook' | 'Website' | 'LinkedIn' | 'BDJobs' | string;
 
 export type JobFilterType = 'All' | JobType;
 
-export type PageView = 'home' | 'about';
+export type SortOption = 'newest' | 'oldest' | 'deadline';
+
+export type PageView = 'home' | 'saved' | 'about';
 
 export interface Job {
   id: number;
   title: string;
   company: string;
   type: JobType;
+  employmentType: EmploymentType;
+  category: string;
   location: string;
   source: JobSource;
   applyLink: string;
   /** ISO date string (YYYY-MM-DD) for reliable chronological sorting */
   postedDate: string;
-  /** Optional short job description or circular summary */
+  /** Optional short or full job description */
   description?: string;
+  /** Optional salary display string (e.g. "BDT 45,000 - 60,000") */
+  salary?: string;
+  /** Optional ISO date string (YYYY-MM-DD) for application deadline */
+  deadline?: string;
 }

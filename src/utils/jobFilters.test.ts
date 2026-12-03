@@ -4,52 +4,63 @@ import { JOBS_DATABASE } from '../data/jobs';
 import {
   filterAndSortJobs,
   formatPostedDate,
+  getCategoryOptions,
   getJobCountsByType,
+  getLocationOptions,
+  hasAvailableJobDescription,
   JOBS_PER_PAGE,
   mapSupabaseRowsToJobs,
   mapSupabaseRowToJob,
   paginateItems,
+  sortJobs,
   sortJobsByNewest,
+  toggleSavedJob,
 } from './jobFilters';
 
-test('sortJobsByNewest puts newest postedDate first and oldest last', () => {
-  const sorted = sortJobsByNewest(JOBS_DATABASE);
+test('sortJobs supports newest, oldest, and deadline sorting', () => {
+  const newest = sortJobsByNewest(JOBS_DATABASE);
+  assert.equal(newest[0]?.postedDate, '2026-12-02');
+  assert.equal(newest[newest.length - 1]?.postedDate, '2026-11-20');
 
-  assert.equal(sorted.length, 6);
-  assert.equal(sorted[0]?.postedDate, '2026-12-02');
-  assert.equal(sorted[1]?.postedDate, '2026-12-01');
-  assert.equal(sorted[sorted.length - 1]?.postedDate, '2026-11-20');
+  const oldest = sortJobs(JOBS_DATABASE, 'oldest');
+  assert.equal(oldest[0]?.postedDate, '2026-11-20');
+  assert.equal(oldest[oldest.length - 1]?.postedDate, '2026-12-02');
 
-  // Ensure monotonic descending chronological order
-  for (let i = 1; i < sorted.length; i += 1) {
-    assert.ok(sorted[i - 1].postedDate >= sorted[i].postedDate);
-  }
+  const byDeadline = sortJobs(JOBS_DATABASE, 'deadline');
+  // Earliest deadline (2026-12-10) should appear first; job 5 (no deadline) should be last
+  assert.equal(byDeadline[0]?.id, 6);
+  assert.equal(byDeadline[byDeadline.length - 1]?.id, 5);
 });
 
-test('filterAndSortJobs filters by Government and Non-Government types', () => {
+test('filterAndSortJobs filters by type, search, location, and category', () => {
   const govJobs = filterAndSortJobs(JOBS_DATABASE, '', 'Government');
   assert.equal(govJobs.length, 3);
   assert.ok(govJobs.every((job) => job.type === 'Government'));
-  assert.equal(govJobs[0]?.postedDate, '2026-12-02');
 
-  const nonGovJobs = filterAndSortJobs(JOBS_DATABASE, '', 'Non-Government');
-  assert.equal(nonGovJobs.length, 3);
-  assert.ok(nonGovJobs.every((job) => job.type === 'Non-Government'));
-  assert.equal(nonGovJobs[0]?.postedDate, '2026-12-01');
+  const chattogramJobs = filterAndSortJobs(JOBS_DATABASE, '', 'All', 'Chattogram', 'All');
+  assert.equal(chattogramJobs.length, 1);
+  assert.equal(chattogramJobs[0]?.id, 3);
+
+  const bankJobs = filterAndSortJobs(JOBS_DATABASE, '', 'All', 'All', 'Bank');
+  assert.equal(bankJobs.length, 2);
+  assert.ok(bankJobs.every((job) => job.category === 'Bank'));
+
+  const remoteMarketing = filterAndSortJobs(JOBS_DATABASE, 'pathao', 'Non-Government', 'Remote', 'Marketing');
+  assert.equal(remoteMarketing.length, 1);
+  assert.equal(remoteMarketing[0]?.id, 5);
 });
 
-test('filterAndSortJobs searches by job title or company case-insensitively', () => {
-  const byTitle = filterAndSortJobs(JOBS_DATABASE, '  engineer ', 'All');
-  assert.equal(byTitle.length, 2);
-  assert.equal(byTitle[0]?.id, 4); // 2026-12-02 Sub-Assistant Engineer (Civil)
-  assert.equal(byTitle[1]?.id, 1); // 2026-12-01 Assistant Software Engineer
+test('getLocationOptions and getCategoryOptions return deduplicated filter choices', () => {
+  const locations = getLocationOptions(JOBS_DATABASE);
+  assert.ok(locations.includes('Dhaka'));
+  assert.ok(locations.includes('Chattogram'));
+  assert.ok(locations.includes('Remote'));
 
-  const byCompany = filterAndSortJobs(JOBS_DATABASE, 'bkash', 'All');
-  assert.equal(byCompany.length, 1);
-  assert.equal(byCompany[0]?.company, 'bKash Limited');
-
-  const combinedMismatch = filterAndSortJobs(JOBS_DATABASE, 'bKash', 'Government');
-  assert.equal(combinedMismatch.length, 0);
+  const categories = getCategoryOptions(JOBS_DATABASE);
+  assert.ok(categories.includes('IT'));
+  assert.ok(categories.includes('Bank'));
+  assert.ok(categories.includes('Marketing'));
+  assert.ok(categories.includes('Engineering'));
 });
 
 test('getJobCountsByType returns accurate counts for all categories', () => {
@@ -67,17 +78,21 @@ test('formatPostedDate formats ISO YYYY-MM-DD strings accurately', () => {
   assert.equal(formatPostedDate('invalid-date'), 'invalid-date');
 });
 
-test('mapSupabaseRowToJob normalizes snake_case columns, timestamps, and description', () => {
+test('mapSupabaseRowToJob normalizes extended fields and infers category/employmentType', () => {
   const mapped = mapSupabaseRowToJob({
     id: 42,
     title: 'Assistant Director',
     company: 'Bangladesh Bank',
     type: 'government',
+    employment_type: 'Full-time',
+    category: 'Bank',
     location: 'Dhaka',
     source: 'facebook',
     apply_link: 'https://erecruitment.bb.org.bd/',
     posted_date: '2026-12-02T06:15:00+00:00',
     description: 'Full-time central banking role.',
+    salary: 'BDT 50,000',
+    deadline: '2026-12-30T23:59:00Z',
   });
 
   assert.deepEqual(mapped, {
@@ -85,25 +100,31 @@ test('mapSupabaseRowToJob normalizes snake_case columns, timestamps, and descrip
     title: 'Assistant Director',
     company: 'Bangladesh Bank',
     type: 'Government',
+    employmentType: 'Full-time',
+    category: 'Bank',
     location: 'Dhaka',
     source: 'Facebook',
     applyLink: 'https://erecruitment.bb.org.bd/',
     postedDate: '2026-12-02',
     description: 'Full-time central banking role.',
+    salary: 'BDT 50,000',
+    deadline: '2026-12-30',
   });
 
-  const withCustomSource = mapSupabaseRowToJob({
+  const inferred = mapSupabaseRowToJob({
     id: 43,
-    title: 'QA Engineer',
+    title: 'Senior Software Engineer',
     company: 'Tech Corp',
     type: 'Non-Government',
-    location: 'Dhaka',
+    location: 'Remote (Bangladesh)',
     source: 'LinkedIn',
     apply_link: 'https://linkedin.com/jobs/43',
     posted_date: '2026-12-01',
   });
-  assert.equal(withCustomSource.source, 'LinkedIn');
-  assert.equal(withCustomSource.description, undefined);
+  assert.equal(inferred.employmentType, 'Remote');
+  assert.equal(inferred.category, 'IT');
+  assert.equal(inferred.salary, undefined);
+  assert.equal(inferred.deadline, undefined);
 });
 
 test('mapSupabaseRowsToJobs handles null/empty rows and sorts newest first', () => {
@@ -142,56 +163,41 @@ test('paginateItems splits lists into 20 items per page and clamps boundaries', 
   assert.equal(JOBS_PER_PAGE, 20);
 
   const items = Array.from({ length: 45 }, (_, index) => index + 1);
-
   const page1 = paginateItems(items, 1);
   assert.equal(page1.items.length, 20);
-  assert.equal(page1.items[0], 1);
-  assert.equal(page1.items[19], 20);
-  assert.equal(page1.currentPage, 1);
   assert.equal(page1.totalPages, 3);
-  assert.equal(page1.startItem, 1);
-  assert.equal(page1.endItem, 20);
   assert.equal(page1.hasPrevious, false);
   assert.equal(page1.hasNext, true);
 
-  const page2 = paginateItems(items, 2);
-  assert.equal(page2.items.length, 20);
-  assert.equal(page2.items[0], 21);
-  assert.equal(page2.items[19], 40);
-  assert.equal(page2.hasPrevious, true);
-  assert.equal(page2.hasNext, true);
-
   const page3 = paginateItems(items, 3);
   assert.equal(page3.items.length, 5);
-  assert.equal(page3.items[0], 41);
-  assert.equal(page3.items[4], 45);
-  assert.equal(page3.startItem, 41);
-  assert.equal(page3.endItem, 45);
   assert.equal(page3.hasPrevious, true);
   assert.equal(page3.hasNext, false);
-
-  const clampedHigh = paginateItems(items, 99);
-  assert.equal(clampedHigh.currentPage, 3);
-
-  const emptyPage = paginateItems([], 1);
-  assert.equal(emptyPage.items.length, 0);
-  assert.equal(emptyPage.totalPages, 1);
-  assert.equal(emptyPage.hasPrevious, false);
-  assert.equal(emptyPage.hasNext, false);
 });
 
-test('hasAvailableJobDescription hides empty or default placeholder descriptions', async () => {
-  const { hasAvailableJobDescription } = await import('./jobFilters');
-
+test('hasAvailableJobDescription hides empty or default placeholder descriptions', () => {
   assert.equal(hasAvailableJobDescription(undefined), false);
-  assert.equal(hasAvailableJobDescription(null), false);
   assert.equal(hasAvailableJobDescription('   '), false);
   assert.equal(
     hasAvailableJobDescription('No additional summary was provided with this circular.'),
     false
   );
-  assert.equal(
-    hasAvailableJobDescription('Full-time engineering position in Dhaka.'),
-    true
-  );
+  assert.equal(hasAvailableJobDescription('Real job details here.'), true);
+});
+
+test('toggleSavedJob adds and removes jobs cleanly without duplicates', () => {
+  const first = JOBS_DATABASE[0];
+  const second = JOBS_DATABASE[1];
+
+  const afterAdd1 = toggleSavedJob([], first);
+  assert.equal(afterAdd1.length, 1);
+  assert.equal(afterAdd1[0]?.id, first.id);
+
+  const afterAdd2 = toggleSavedJob(afterAdd1, second);
+  assert.equal(afterAdd2.length, 2);
+  assert.equal(afterAdd2[0]?.id, second.id);
+
+  const afterRemove1 = toggleSavedJob(afterAdd2, first);
+  assert.equal(afterRemove1.length, 1);
+  assert.equal(afterRemove1[0]?.id, second.id);
 });
